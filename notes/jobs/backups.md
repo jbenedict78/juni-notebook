@@ -120,7 +120,19 @@ Juni writes it in Result above, then moves the task to Done.
   - Step 3a (Josh): nightly job ID `backup-5703e96e-6bc4`. Notification setting: "use global notification settings", so it goes through the notification system and matchers apply (sendmail legacy not chosen).
   - Step 3b: matcher `backup-ok-ping` on `job-id = backup-5703e96e-6bc4` plus severity info, target `hc-backup`. Saved: Josh confirmed it shows in the list.
   - To check after the next 02:30 run: `pve-backup` shows a last ping from shortly after the nightly backup finished. Not checked yet.
-  - Later (lesson 3): prove a failed nightly leads to a Healthchecks alert, and that a manual or weekly run does not ping `pve-backup`.
+  - Later (lesson 3): prove a failed nightly leads to a Healthchecks alert, and that a manual or weekly run does not ping `pve-backup`. See Sage's tests A, B and C below.
+
+- 2026-11-26: Sage's answers to `mailbox/to-sage/2026-11-26_heartbeat-status.md`, pasted by Josh in session (advice only; her sources: pve.proxmox.com notifications and pmxcfs docs, pve-manager source at HEAD, pulled 2026-11-26; not checked by Juni):
+  1. Webhook secrets live in `/etc/pve/priv/notifications.cfg`, root-only (pmxcfs sets access by path).
+  2. "Run now" and "Backup now" never carry a job-id (the GUI drops it; only scheduled runs set it), so neither pings `pve-backup`. "Run now" still prunes like a real run. Not a test.
+  3. Severity is `info` only when every guest is OK, `error` otherwise (`my $severity = $failed ? "error" : "info";`). A storage error before the run is also `error`. No failure path sends `info`.
+  4. Safe failure test: a separate scheduled job for VMID 999, which does not exist. vzdump fails with "unable to find VM", writes no archive, prunes nothing.
+  - Sage's test plan: **A** (failure, Proxmox side): new disabled test job, then `pvesh get /cluster/backup` for its id, `pvesh set /cluster/backup/<test-id> --vmid 999 --enabled 1`, matcher `test-ok-ping` (that job-id, severity info, target `hc-backup`). Expect a failed task and no new ping on `pve-backup`. Undo: delete the test job and the matcher. **B** (alert delivery): open the check's ping URL plus `/fail` in a browser; the alert should arrive at once; the next success ping clears it. **C** (success): Friday morning, a ping shortly after 02:30. **Optional upgrade:** a second webhook target on `/fail` with a matcher for job-id plus severity error, for an alert within minutes.
+  - Juni's review:
+    - Alert timing correction (Juni's earlier "about 05:30 the day after" was wrong, and so is Sage's "27 hours"): Josh's Test ping at about 21:30 on 11-26 started the period, so if the 11-27 02:30 run fails, the alert comes at about 00:30 on 11-28. After a normal success, a failed nightly alerts about 3 hours after its 02:30 slot.
+    - Make Test A safe even if a step is missed: set the test job's Retention to Keep all backups, use Include selected VMs (not All), and check the job shows only `999` before it runs. Otherwise a missed `pvesh set` would back up a real guest and could prune real backups.
+    - The optional `/fail` webhook is a new decision for Josh, since tonight he chose one ping per night.
+  - Suggested order: B whenever Josh likes, C on Friday morning, A later when Josh is rested.
 
 ## Still open
 
