@@ -114,6 +114,14 @@ Juni writes it in Result above, then moves the task to Done.
 
 - 2026-11-25: Josh read both scripts and gave his OK. Juni ran `bash scripts/test-vzdump-hc-hook.sh` in the sandbox (fake curl, no network) on the current version (after the known-limit comment fix). Output: real hook 11 of 11 PASS. Control a caught (tests 2 and 9 failed, as intended). Control b caught (test 9 failed, as intended: the exact gap Sage found). Last line: `RESULT: OK (real hook passed all; both broken copies caught)`. This tests the script's logic only. Real vzdump behaviour on the host is not tested yet (steps 5.1 and 6).
 
+- 2026-11-26: Josh changed the nightly heartbeat (see `decisions.md`). For now: Healthchecks check `pve-backup` (1 day, 3 h grace) instead of `x220-backups-nightly`, pinged by a Proxmox Webhook target `hc-backup` (GET `https://hc-ping.com/{{ secrets.uuid }}`, secret `uuid`), with matcher `backup-ok-ping` on the nightly job's job-id and severity info. Success pings only; a failure shows as silence. Hook script (step 5) not installed tonight; maybe swapped in at the weekend. Juni walks Josh through it one step at a time; the UUID never goes to Juni or into a note.
+  - Step 1 (Josh): check `pve-backup` made, status new.
+  - Step 2 (Josh): Webhook target `hc-backup` added. First Test failed: `HTTP request failed: http status: 400 (500)`. Cause (Josh): the UUID in the secret was wrong. After fixing it, Test worked and `pve-backup` showed up (Josh's report, not seen by Juni).
+  - Step 3a (Josh): nightly job ID `backup-5703e96e-6bc4`. Notification setting: "use global notification settings", so it goes through the notification system and matchers apply (sendmail legacy not chosen).
+  - Step 3b: matcher `backup-ok-ping` on `job-id = backup-5703e96e-6bc4` plus severity info, target `hc-backup`. Saved: Josh confirmed it shows in the list.
+  - To check after the next 02:30 run: `pve-backup` shows a last ping from shortly after the nightly backup finished. Not checked yet.
+  - Later (lesson 3): prove a failed nightly leads to a Healthchecks alert, and that a manual or weekly run does not ping `pve-backup`.
+
 ## Still open
 
 - Josh does steps 0 to 7 on the host by hand, then tells Juni what he saw.

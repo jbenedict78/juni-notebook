@@ -12,4 +12,7 @@
 2026-11-25 | The record should match the latest code: when a script changes, the job note and anything sent to Sage are updated or followed up | Josh | an outdated writeup gets reviewed or trusted by mistake
 2026-11-26 | Repo gets a .gitignore for the sandbox placeholders, .claude/, .obsidian/, CLAUDE.local.md and .mcp.json; committed alone on juni/test and pushed | Josh | keeps placeholders and machine-local config out of git and off GitHub
 2026-11-26 | The empty .obsidian folder in the repo root was removed; Josh ran rmdir himself | Josh | Juni must never have an .obsidian folder; Obsidian makes its own on Josh's PC
+2026-11-26 | mailbox/to-sage/ is committed and pushed; mailbox/from-sage/ stays out of git for now | Josh | not given
+2026-11-26 | Nightly backup heartbeat for now: Healthchecks check pve-backup (1 day, 3 h grace) pinged by a Proxmox Webhook target hc-backup, set up in the web page only; hook script not installed tonight, maybe swapped in at the weekend with the bigger job | Josh | one ping per night, no hand-made file on the host holding the UUID
+2026-11-26 | The hc-backup matcher matches the nightly job's job-id, not type vzdump alone; check that job's notification mode at step 3 | Josh | a manual or weekly run must not hide a failed nightly
 
