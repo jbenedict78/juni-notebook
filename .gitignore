@@ -1,0 +1,20 @@
+# Sandbox mount points: these show up as /dev/null placeholders
+# in the repo root while Juni's sandbox is running. Never commit them.
+/.bash_profile
+/.bashrc
+/.profile
+/.zprofile
+/.zshrc
+/.gitconfig
+/.gitmodules
+/.ripgreprc
+/.idea
+/.vscode
+/.claude/
+
+# Machine-local config, kept out of git.
+/CLAUDE.local.md
+/.mcp.json
+
+# Obsidian makes its own settings folder on Josh's PC.
+.obsidian/
