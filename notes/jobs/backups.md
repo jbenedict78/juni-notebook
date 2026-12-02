@@ -134,6 +134,8 @@ Juni writes it in Result above, then moves the task to Done.
     - The optional `/fail` webhook is a new decision for Josh, since tonight he chose one ping per night.
   - Suggested order: B whenever Josh likes, C on Friday morning, A later when Josh is rested.
 
+- 2026-12-01: Josh asked for a juni-pve check after a broker fix. He expected a clean "Proxmox off" with no PermissionError. `/usr/local/bin/juni-pve status` and `/usr/local/bin/juni-pve backups` both gave exit code 2 with: `refused: Proxmox is not set up in the broker (token file missing: /var/lib/juni-broker/pve_token); tell Josh in the session`. Clean refusal, no PermissionError, no traceback. Juni did not see the old error, so there is no before and after. Server facts in this job are still not checked: Proxmox reads need a token in the broker (Josh's job).
+
 ## Still open
 
 - Josh does steps 0 to 7 on the host by hand, then tells Juni what he saw.
